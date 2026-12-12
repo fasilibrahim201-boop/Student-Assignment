@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block page_heading %}Assignment Details{% endblock %}
+{% block page_subheading %}View and manage this assignment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <a class="btn btn-sm btn-outline-secondary mb-3" href="{{ url_for('assignments') }}"><i class="fa-solid fa-arrow-left me-1"></i>Back to assignments</a>
+
+        {% if assignment.status == 'Completed' %}
+            <div class="alert alert-soft done mb-3"><i class="fa-solid fa-circle-check me-2"></i>Completed. Great work!</div>
+        {% elif assignment.is_overdue %}
+            <div class="alert alert-soft overdue mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>Overdue by {{ assignment.days_left | abs }} day{{ '' if assignment.days_left | abs == 1 else 's' }}. Update the status or mark it complete.</div>
+        {% elif assignment.is_today %}
+            <div class="alert alert-soft today mb-3"><i class="fa-regular fa-calendar-day me-2"></i>This assignment is due today.</div>
+        {% elif assignment.is_soon %}
+            <div class="alert alert-soft soon mb-3"><i class="fa-solid fa-bell me-2"></i>Due in {{ assignment.days_left }} days. Stay on track.</div>
+        {% endif %}
+
+        <div class="card panel mb-3">
+            <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold">{{ assignment.title }}</h5>
+                <div class="d-flex gap-2">
+                    <span class="badge-soft badge-{{ assignment.priority }}">{{ assignment.priority }} priority</span>
+                    <span class="badge-soft badge-{{ assignment.status | replace(' ', '') }}">{{ assignment.status }}</span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Subject / Course</div><div class="detail-value">{{ assignment.subject }}</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Faculty</div><div class="detail-value">{{ assignment.faculty if assignment.faculty else '—' }}</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Assigned date</div>
+                        <div class="detail-value">{{ assignment.assigned_date if assignment.assigned_date else '—' }}</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Due date</div>
+                        <div class="detail-value">{{ assignment.due_obj.strftime('%d %B %Y') }}</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Time remaining</div>
+                        <div class="detail-value">
+                            {% if assignment.status == 'Completed' %}—{% elif assignment.is_overdue %}<span class="text-danger">Overdue by {{ assignment.days_left | abs }} day{{ '' if assignment.days_left | abs == 1 else 's' }}</span>{% elif assignment.is_today %}Today{% else %}{{ assignment.days_left }} day{{ '' if assignment.days_left == 1 else 's' }}{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="detail-label">Added on</div>
+                        <div class="detail-value">{{ assignment.created_at[:10] if assignment.created_at else '—' }}</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value fw-normal">{{ assignment.description if assignment.description else 'No description provided.' }}</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="detail-label">Submission notes</div>
+                        <div class="detail-value fw-normal">{{ assignment.submission_notes if assignment.submission_notes else 'No submission notes yet.' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card panel">
+            <div class="card-header"><div class="section-title">Manage assignment</div></div>
+            <div class="card-body p-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label" for="status">Change status</label>
+                        <form method="post" action="{{ url_for('update_status', assignment_id=assignment.id) }}" class="d-flex gap-2">
+                            <input type="hidden" name="next" value="{{ url_for('assignment_detail', assignment_id=assignment.id) }}">
+                            <select class="form-select" id="status" name="status">
+                                {% for s in ['Pending', 'In Progress', 'Completed'] %}
+                                    <option value="{{ s }}" {% if assignment.status == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-primary" type="submit">Update</button>
+                        </form>
+                    </div>
+                    <div class="col-12 col-md-7 d-flex flex-wrap gap-2">
+                        {% if assignment.status != 'Completed' %}
+                        <form method="post" action="{{ url_for('complete_assignment', assignment_id=assignment.id) }}">
+                            <input type="hidden" name="next" value="{{ url_for('assignment_detail', assignment_id=assignment.id) }}">
+                            <button class="btn btn-success" type="submit"><i class="fa-solid fa-check me-1"></i>Mark completed</button>
+                        </form>
+                        {% endif %}
+                        <a class="btn btn-outline-primary" href="{{ url_for('edit_assignment', assignment_id=assignment.id) }}"><i class="fa-solid fa-pen me-1"></i>Edit</a>
+                        <form method="post" action="{{ url_for('delete_assignment', assignment_id=assignment.id) }}" data-confirm="Delete this assignment? This cannot be undone.">
+                            <button class="btn btn-outline-danger" type="submit"><i class="fa-solid fa-trash me-1"></i>Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

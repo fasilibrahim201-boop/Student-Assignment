@@ -1,0 +1,31 @@
+{% if items %}
+<div class="table-responsive">
+    <table class="table edutrack-table align-middle">
+        <thead><tr><th>Assignment</th><th>Subject</th><th>Due date</th><th>Priority</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+        {% for a in items %}
+            <tr>
+                <td class="title-cell">
+                    <a href="{{ url_for('assignment_detail', assignment_id=a.id) }}">{{ a.title }}</a>
+                </td>
+                <td>{{ a.subject }}</td>
+                <td>{{ a.due_obj.strftime('%d %b %Y') }}</td>
+                <td><span class="badge-soft badge-{{ a.priority }}">{{ a.priority }}</span></td>
+                <td class="text-end">
+                    <form method="post" action="{{ url_for('complete_assignment', assignment_id=a.id) }}" class="d-inline">
+                        <input type="hidden" name="next" value="{{ url_for('reminders') }}">
+                        <button class="btn btn-sm btn-outline-success" type="submit"><i class="fa-solid fa-check me-1"></i>Complete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state py-4">
+    <i class="fa-regular fa-circle-check"></i>
+    <h6>{{ empty_title }}</h6>
+    <p>{{ empty_text }}</p>
+</div>
+{% endif %}

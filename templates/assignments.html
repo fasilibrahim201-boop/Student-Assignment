@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}My Assignments{% endblock %}
+{% block page_heading %}My Assignments{% endblock %}
+{% block page_subheading %}Manage, filter and track every assignment{% endblock %}
+
+{% block content %}
+<div class="card panel mb-4">
+    <div class="card-body">
+        <form class="row g-2 align-items-center filter-bar" method="get" action="{{ url_for('assignments') }}">
+            <div class="col-12 col-md-4">
+                <input class="form-control" type="search" name="q" placeholder="Search by title, subject or description" value="{{ filters.q }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="priority">
+                    <option value="">All priorities</option>
+                    {% for p in priorities %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="sort">
+                    <option value="due" {% if filters.sort == 'due' %}selected{% endif %}>Due date (nearest)</option>
+                    <option value="due_desc" {% if filters.sort == 'due_desc' %}selected{% endif %}>Due date (farthest)</option>
+                    <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title A-Z</option>
+                    <option value="created" {% if filters.sort == 'created' %}selected{% endif %}>Recently added</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit"><i class="fa-solid fa-magnifying-glass me-1"></i>Apply</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('assignments') }}" title="Reset filters"><i class="fa-solid fa-rotate-right"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h5 class="mb-0 fw-bold">{{ assignments | length }} assignment{{ '' if assignments | length == 1 else 's' }}</h5>
+        <small class="text-muted">Sorted by your selection above</small>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('add_assignment') }}"><i class="fa-solid fa-plus me-1"></i>Add assignment</a>
+</div>
+
+<div class="card panel">
+    <div class="card-body p-0">
+        {% if assignments %}
+        <div class="table-responsive">
+            <table class="table edutrack-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Assignment</th><th>Subject</th><th>Due date</th><th>Deadline</th>
+                        <th>Priority</th><th>Status</th><th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for a in assignments %}
+                    <tr>
+                        <td class="title-cell">
+                            <a href="{{ url_for('assignment_detail', assignment_id=a.id) }}">{{ a.title }}</a>
+                            <small>{{ a.faculty if a.faculty else 'No faculty specified' }}</small>
+                        </td>
+                        <td>{{ a.subject }}</td>
+                        <td>{{ a.due_obj.strftime('%d %b %Y') }}</td>
+                        <td>
+                            {% if a.is_overdue %}<span class="badge-soft badge-overdue">Overdue {{ a.days_left | abs }}d</span>
+                            {% elif a.is_today %}<span class="badge-soft badge-today">Due today</span>
+                            {% elif a.is_soon %}<span class="badge-soft badge-soon">{{ a.days_left }} days</span>
+                            {% elif a.status == 'Completed' %}<span class="text-muted">—</span>
+                            {% else %}<span class="days-pill text-muted">{{ a.days_left }} days</span>{% endif %}
+                        </td>
+                        <td><span class="badge-soft badge-{{ a.priority }}">{{ a.priority }}</span></td>
+                        <td><span class="badge-soft badge-{{ a.status | replace(' ', '') }}">{{ a.status }}</span></td>
+                        <td class="text-end">
+                            <a class="action-btn" href="{{ url_for('assignment_detail', assignment_id=a.id) }}" title="View"><i class="fa-regular fa-eye"></i></a>
+                            <a class="action-btn" href="{{ url_for('edit_assignment', assignment_id=a.id) }}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                            <form method="post" action="{{ url_for('delete_assignment', assignment_id=a.id) }}" class="d-inline" data-confirm="Delete this assignment? This cannot be undone.">
+                                <button class="action-btn danger" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <h5>{% if filters.q or filters.status or filters.priority %}No matching assignments{% else %}No assignments yet{% endif %}</h5>
+            <p>{% if filters.q or filters.status or filters.priority %}Try changing your filters.{% else %}Add your first assignment to start tracking deadlines.{% endif %}</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('add_assignment') }}"><i class="fa-solid fa-plus me-1"></i>Add assignment</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

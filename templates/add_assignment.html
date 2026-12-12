@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add Assignment{% endblock %}
+{% block page_heading %}Add Assignment{% endblock %}
+{% block page_subheading %}Create a new task and set its deadline{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="card panel">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="section-title"><i class="fa-solid fa-circle-plus me-2 text-primary"></i>Assignment details</div>
+                    <div class="section-sub">Fields marked * are required</div>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('assignments') }}"><i class="fa-solid fa-arrow-left me-1"></i>Back to list</a>
+            </div>
+            <div class="card-body p-4">
+                {% include "_assignment_form.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

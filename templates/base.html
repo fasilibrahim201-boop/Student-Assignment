@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="EduTrack - Student Assignment Tracker">
+    <title>{% block title %}{{ page_title | default('Dashboard') }}{% endblock %} | EduTrack</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="brand-text">Edu<span>Track</span></span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+        <nav class="nav flex-column sidebar-nav">
+            <a class="nav-link" href="/" data-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+            <a class="nav-link" href="/assignments" data-nav="assignments"><i class="fa-solid fa-list-check"></i><span>My Assignments</span></a>
+            <a class="nav-link" href="/assignments/add" data-nav="add"><i class="fa-solid fa-circle-plus"></i><span>Add Assignment</span></a>
+            <a class="nav-link" href="/calendar" data-nav="calendar"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></a>
+            <a class="nav-link" href="/reminders" data-nav="reminders"><i class="fa-solid fa-bell"></i><span>Reminders</span>{% if pending_reminders %}<span class="nav-badge" id="sidebarReminderBadge">{{ pending_reminders }}</span>{% endif %}</a>
+            <div class="sidebar-label mt-3">ACCOUNT</div>
+            <a class="nav-link" href="/profile" data-nav="profile"><i class="fa-solid fa-user-gear"></i><span>Profile</span></a>
+            <a class="nav-link" href="/logout" data-nav="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="tip-card">
+                <i class="fa-regular fa-lightbulb"></i>
+                <div><strong>Stay on track</strong><br>Check deadlines every day.</div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main area -->
+    <div class="main-area">
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="topbar-title">
+                <h1>{% block page_heading %}{{ page_title | default('Dashboard') }}{% endblock %}</h1>
+                <p>{% block page_subheading %}Welcome to EduTrack{% endblock %}</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="icon-btn notification-btn" href="/reminders" aria-label="Reminders">
+                    <i class="fa-regular fa-bell"></i>
+                    {% if pending_reminders %}<span class="dot" id="topbarReminderDot"></span>{% endif %}
+                </a>
+                <a class="user-chip" href="/profile">
+                    <span class="avatar">{{ (session.get('name', 'S')[:1] | upper) }}</span>
+                    <span class="user-meta"><strong>{{ session.get('name', 'Student') }}</strong><small>Student</small></span>
+                </a>
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% block content %}
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card panel welcome-panel">
+                        <div class="card-body text-center py-5">
+                            <div class="welcome-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <h2 class="mt-3">Welcome to EduTrack</h2>
+                            <p class="text-muted mb-4">Your assignments, deadlines and reminders in one clean place.</p>
+                            <a class="btn btn-primary px-4" href="/assignments/add"><i class="fa-solid fa-plus me-2"></i>Add your first assignment</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endblock %}
+        </main>
+
+        <footer class="app-footer">© <span id="year"></span> EduTrack. Built for students.</footer>
+    </div>
+</div>
+
+<!-- Flash messages -->
+<div class="toast-stack" id="toastStack">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="app-toast {{ 'success' if category == 'success' else ('danger' if category == 'danger' else 'warning') }}">
+                <i class="fa-solid {{ 'fa-circle-check' if category == 'success' else ('fa-circle-exclamation' if category == 'danger' else 'fa-triangle-exclamation') }}"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="toast-close" aria-label="Close">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

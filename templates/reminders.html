@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block page_heading %}Reminders{% endblock %}
+{% block page_subheading %}Assignments that need your attention{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card panel stat-card stat-overdue">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-value">{{ overdue | length }}</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card panel stat-card stat-pending">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-regular fa-calendar-day"></i></div>
+                <div class="stat-value">{{ today | length }}</div>
+                <div class="stat-label">Due today</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card panel stat-card stat-total">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-solid fa-bell"></i></div>
+                <div class="stat-value">{{ soon | length }}</div>
+                <div class="stat-label">Due within 3 days</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card panel mb-4">
+    <div class="card-header">
+        <div class="section-title"><i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i>Overdue assignments</div>
+        <div class="section-sub">Past the due date and still open</div>
+    </div>
+    <div class="card-body p-0">
+        {% with items=overdue, empty_title='Nothing overdue', empty_text='Great job — you have no late assignments.' %}
+            {% include "_reminder_list.html" %}
+        {% endwith %}
+    </div>
+</div>
+
+<div class="card panel mb-4">
+    <div class="card-header">
+        <div class="section-title"><i class="fa-regular fa-calendar-day me-2 text-warning"></i>Due today</div>
+        <div class="section-sub">Submit these before the day ends</div>
+    </div>
+    <div class="card-body p-0">
+        {% with items=today, empty_title='Nothing due today', empty_text='No deadlines land on today.' %}
+            {% include "_reminder_list.html" %}
+        {% endwith %}
+    </div>
+</div>
+
+<div class="card panel mb-4">
+    <div class="card-header">
+        <div class="section-title"><i class="fa-solid fa-bell me-2 text-primary"></i>Due within 3 days</div>
+        <div class="section-sub">Upcoming and worth planning for</div>
+    </div>
+    <div class="card-body p-0">
+        {% with items=soon, empty_title='Nothing due soon', empty_text='No deadlines in the next three days.' %}
+            {% include "_reminder_list.html" %}
+        {% endwith %}
+    </div>
+</div>
+
+<div class="card panel">
+    <div class="card-header">
+        <div class="section-title"><i class="fa-regular fa-clock me-2 text-muted"></i>Later deadlines</div>
+        <div class="section-sub">More than three days away</div>
+    </div>
+    <div class="card-body p-0">
+        {% with items=later, empty_title='No later deadlines', empty_text='Add an assignment to plan ahead.' %}
+            {% include "_reminder_list.html" %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

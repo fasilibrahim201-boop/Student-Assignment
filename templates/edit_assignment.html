@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit Assignment{% endblock %}
+{% block page_heading %}Edit Assignment{% endblock %}
+{% block page_subheading %}Update the details of "{{ assignment.title }}"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="card panel">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="section-title"><i class="fa-solid fa-pen me-2 text-primary"></i>Edit details</div>
+                    <div class="section-sub">Update any field and save your changes</div>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('assignment_detail', assignment_id=assignment.id) }}"><i class="fa-solid fa-arrow-left me-1"></i>Back to details</a>
+            </div>
+            <div class="card-body p-4">
+                {% include "_assignment_form.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

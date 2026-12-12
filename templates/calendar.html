@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block page_heading %}Calendar{% endblock %}
+{% block page_subheading %}See all your deadlines at a glance{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card panel">
+            <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <div class="section-title">{{ month_name }} {{ year }}</div>
+                    <div class="section-sub">{{ deadline_dates }} day{{ '' if deadline_dates == 1 else 's' }} with deadlines this month</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('calendar', year=prev_year, month=prev_month) }}"><i class="fa-solid fa-chevron-left"></i></a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('calendar') }}">Today</a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('calendar', year=next_year, month=next_month) }}"><i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                <div class="calendar-grid mb-2">
+                    {% for day in weekdays %}<div class="calendar-weekday">{{ day }}</div>{% endfor %}
+                </div>
+                <div class="calendar-grid">
+                    {% for week in weeks %}
+                        {% for cell in week %}
+                            {% if cell.day == 0 %}
+                                <div class="calendar-cell empty"></div>
+                            {% else %}
+                                <a class="calendar-cell {% if cell.is_today %}today{% endif %} {% if selected == cell.iso %}selected{% endif %}"
+                                   href="{{ url_for('calendar', year=year, month=month, date=cell.iso) }}"
+                                   title="{{ cell.count }} deadline{{ '' if cell.count == 1 else 's' }} on {{ cell.iso }}">
+                                    <div class="date-num">{{ cell.day }}</div>
+                                    {% for a in cell.deadlines[:2] %}
+                                        <div class="calendar-event">
+                                            <span class="calendar-dot {% if a.is_overdue %}overdue{% endif %}"></span>{{ a.title }}
+                                        </div>
+                                    {% endfor %}
+                                    {% if cell.count > 2 %}<div class="calendar-event text-muted">+{{ cell.count - 2 }} more</div>{% endif %}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-3 mt-3 small text-muted">
+                    <span><span class="calendar-dot"></span> Deadline</span>
+                    <span><span class="calendar-dot overdue"></span> Overdue</span>
+                    <span class="text-primary">Blue day = today</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card panel h-100">
+            <div class="card-header">
+                <div class="section-title">Deadline details</div>
+                <div class="section-sub">
+                    {% if selected %}{{ selected }}{% else %}Select a date on the calendar{% endif %}
+                </div>
+            </div>
+            <div class="card-body p-3">
+                {% if selected %}
+                    {% if selected_items %}
+                        {% for a in selected_items %}
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="d-flex justify-content-between gap-2 align-items-start">
+                                <strong>{{ a.title }}</strong>
+                                <span class="badge-soft badge-{{ a.priority }}">{{ a.priority }}</span>
+                            </div>
+                            <div class="small text-muted mt-1">{{ a.subject }}</div>
+                            <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                                <span class="badge-soft badge-{{ a.status | replace(' ', '') }}">{{ a.status }}</span>
+                                {% if a.is_overdue %}<span class="badge-soft badge-overdue">Overdue</span>{% endif %}
+                                <a class="btn btn-sm btn-outline-primary ms-auto" href="{{ url_for('assignment_detail', assignment_id=a.id) }}">View</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state py-4">
+                            <i class="fa-regular fa-calendar"></i>
+                            <h6>No deadlines</h6>
+                            <p class="small">Nothing due on this date.</p>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <h6>Pick a date</h6>
+                        <p class="small">Click any day to see its assignments.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

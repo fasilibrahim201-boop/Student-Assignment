@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Profile Settings{% endblock %}
+{% block page_heading %}Profile Settings{% endblock %}
+{% block page_subheading %}Manage your account details and password{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card panel mb-4">
+            <div class="card-header"><div class="section-title"><i class="fa-regular fa-user me-2 text-primary"></i>Personal information</div></div>
+            <div class="card-body p-4">
+                {% for error in errors %}
+                    <div class="alert alert-danger py-2 small"><i class="fa-solid fa-circle-exclamation me-2"></i>{{ error }}</div>
+                {% endfor %}
+                <form method="post" action="{{ url_for('profile') }}" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="name">Full name</label>
+                            <input class="form-control" id="name" name="name" type="text" value="{{ user.name }}" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="email">Email address</label>
+                            <input class="form-control" id="email" name="email" type="email" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-4" type="submit"><i class="fa-solid fa-floppy-disk me-2"></i>Save changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card panel">
+            <div class="card-header"><div class="section-title"><i class="fa-solid fa-lock me-2 text-primary"></i>Change password</div></div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ url_for('change_password') }}" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="current_password">Current password</label>
+                            <input class="form-control" id="current_password" name="current_password" type="password" required autocomplete="current-password">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="new_password">New password</label>
+                            <input class="form-control" id="new_password" name="new_password" type="password" minlength="6" required autocomplete="new-password">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="confirm_password">Confirm new password</label>
+                            <input class="form-control" id="confirm_password" name="confirm_password" type="password" minlength="6" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-primary mt-4" type="submit"><i class="fa-solid fa-key me-2"></i>Update password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card panel mb-4">
+            <div class="card-body p-4 text-center">
+                <div class="avatar mx-auto mb-3" style="width:64px;height:64px;font-size:24px">{{ user.name[:1] | upper }}</div>
+                <h5 class="fw-bold mb-1">{{ user.name }}</h5>
+                <div class="text-muted small">{{ user.email }}</div>
+                <span class="badge-soft badge-Completed mt-3 d-inline-block">Student account</span>
+            </div>
+        </div>
+        <div class="card panel">
+            <div class="card-header"><div class="section-title">Account details</div></div>
+            <div class="card-body p-4">
+                <div class="detail-label">Member since</div>
+                <div class="detail-value mb-3">{{ user.created_at[:10] }}</div>
+                <div class="detail-label">Account type</div>
+                <div class="detail-value mb-4">Individual student</div>
+                <a class="btn btn-outline-danger w-100" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

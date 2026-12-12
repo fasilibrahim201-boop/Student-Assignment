@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Here is what is happening with your assignments{% endblock %}
+
+{% block content %}
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card panel stat-card stat-total">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">Total assignments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card panel stat-card stat-pending">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+                <div class="stat-value">{{ stats.pending }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card panel stat-card stat-completed">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-value">{{ stats.completed }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card panel stat-card stat-overdue">
+            <div class="card-body">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-value">{{ stats.overdue }}</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Upcoming deadlines -->
+    <div class="col-12 col-lg-7">
+        <div class="card panel h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="section-title">Upcoming deadlines</div>
+                    <div class="section-sub">Next assignments due</div>
+                </div>
+                <a href="{{ url_for('assignments') }}" class="btn btn-sm btn-outline-primary">View all</a>
+            </div>
+            <div class="card-body p-0">
+                {% if upcoming %}
+                <div class="table-responsive">
+                    <table class="table edutrack-table">
+                        <thead><tr><th>Assignment</th><th>Subject</th><th>Due date</th><th>Days left</th></tr></thead>
+                        <tbody>
+                        {% for a in upcoming %}
+                            <tr>
+                                <td class="title-cell"><a href="{{ url_for('assignment_detail', assignment_id=a.id) }}">{{ a.title }}</a></td>
+                                <td>{{ a.subject }}</td>
+                                <td>{{ a.due_obj.strftime('%d %b %Y') }}</td>
+                                <td>
+                                    {% if a.is_overdue %}<span class="badge-soft badge-overdue">Overdue {{ a.days_left | abs }}d</span>
+                                    {% elif a.is_today %}<span class="badge-soft badge-today">Due today</span>
+                                    {% elif a.is_soon %}<span class="badge-soft badge-soon">{{ a.days_left }} days</span>
+                                    {% else %}<span class="text-muted">{{ a.days_left }} days</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <h5>No upcoming deadlines</h5>
+                    <p>You are all caught up. Add an assignment to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion gauge + reminders -->
+    <div class="col-12 col-lg-5">
+        <div class="card panel h-100">
+            <div class="card-header">
+                <div class="section-title">Completion rate</div>
+                <div class="section-sub">Overall progress</div>
+            </div>
+            <div class="card-body">
+                <div class="gauge-wrap">
+                    <canvas id="gaugeChart"></canvas>
+                    <div class="gauge-value"><strong>{{ stats.percent }}%</strong><small>of assignments completed</small></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mt-3">
+                    <span><i class="fa-solid fa-circle fa-xs text-success"></i> {{ stats.completed }} done</span>
+                    <span><i class="fa-solid fa-circle fa-xs text-warning"></i> {{ stats.pending + stats.in_progress }} remaining</span>
+                </div>
+                {% if reminders %}
+                    <a class="btn btn-outline-primary w-100 mt-3 btn-sm" href="{{ url_for('reminders') }}">
+                        <i class="fa-solid fa-bell me-2"></i>{{ reminders | length }} active reminder{{ '' if reminders | length == 1 else 's' }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="card panel h-100">
+            <div class="card-header"><div class="section-title">Status overview</div></div>
+            <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="card panel h-100">
+            <div class="card-header"><div class="section-title">Priority breakdown</div></div>
+            <div class="card-body"><div class="chart-box"><canvas id="priorityChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card panel">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="section-title">Recent assignments</div>
+                    <div class="section-sub">Latest items you added</div>
+                </div>
+                <a href="{{ url_for('add_assignment') }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i>Add new</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent %}
+                <div class="table-responsive">
+                    <table class="table edutrack-table">
+                        <thead><tr><th>Assignment</th><th>Subject</th><th>Priority</th><th>Status</th><th>Due</th><th></th></tr></thead>
+                        <tbody>
+                        {% for a in recent %}
+                            <tr>
+                                <td class="title-cell"><a href="{{ url_for('assignment_detail', assignment_id=a.id) }}">{{ a.title }}</a></td>
+                                <td>{{ a.subject }}</td>
+                                <td><span class="badge-soft badge-{{ a.priority }}">{{ a.priority }}</span></td>
+                                <td><span class="badge-soft badge-{{ a.status | replace(' ', '') }}">{{ a.status }}</span></td>
+                                <td>{{ a.due_obj.strftime('%d %b %Y') }}</td>
+                                <td class="text-end">
+                                    <a class="action-btn" href="{{ url_for('edit_assignment', assignment_id=a.id) }}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <h5>Nothing here yet</h5>
+                    <p>Add your first assignment and it will appear here.</p>
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('add_assignment') }}">Add assignment</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = "'Segoe UI', Inter, system-ui, sans-serif";
+    Chart.defaults.color = '#7b8aa3';
+
+    new Chart(document.getElementById('gaugeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Remaining'],
+            datasets: [{ data: [{{ stats.percent }}, {{ 100 - stats.percent }}],
+                backgroundColor: ['#16a34a', '#e9eef7'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '82%',
+            plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ status_labels | tojson }},
+            datasets: [{ data: {{ status_values | tojson }},
+                backgroundColor: ['#f59e0b', '#3b82f6', '#16a34a'], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, padding: 16 } } } }
+    });
+
+    new Chart(document.getElementById('priorityChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ priority_labels | tojson }},
+            datasets: [{ label: 'Assignments', data: {{ priority_values | tojson }},
+                backgroundColor: ['#86efac', '#93c5fd', '#fca5a5'], borderRadius: 8, barThickness: 38 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f8' } },
+                      x: { grid: { display: false } } } }
+    });
+})();
+</script>
+{% endblock %}

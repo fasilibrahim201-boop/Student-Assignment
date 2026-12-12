@@ -1,0 +1,61 @@
+{% for error in errors %}
+    <div class="alert alert-danger py-2 small"><i class="fa-solid fa-circle-exclamation me-2"></i>{{ error }}</div>
+{% endfor %}
+
+<form method="post" action="{{ action }}" novalidate>
+    <div class="row g-3">
+        <div class="col-12 col-md-8">
+            <label class="form-label" for="title">Assignment title <span class="text-danger">*</span></label>
+            <input class="form-control" id="title" name="title" type="text" maxlength="150"
+                   placeholder="e.g. Database Design Assignment 2" value="{{ form_data.title }}" required>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="subject">Subject / Course <span class="text-danger">*</span></label>
+            <input class="form-control" id="subject" name="subject" type="text" maxlength="100"
+                   placeholder="e.g. DBMS" value="{{ form_data.subject }}" required>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="assigned_date">Assigned date</label>
+            <input class="form-control" id="assigned_date" name="assigned_date" type="date" value="{{ form_data.assigned_date }}">
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="due_date">Due date <span class="text-danger">*</span></label>
+            <input class="form-control" id="due_date" name="due_date" type="date" value="{{ form_data.due_date }}" required>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="priority">Priority</label>
+            <select class="form-select" id="priority" name="priority">
+                {% for p in priorities %}<option value="{{ p }}" {% if form_data.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                {% for s in statuses %}<option value="{{ s }}" {% if form_data.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="faculty">Faculty name <span class="text-muted-2">(optional)</span></label>
+            <input class="form-control" id="faculty" name="faculty" type="text" maxlength="100"
+                   placeholder="e.g. Dr. Sharma" value="{{ form_data.faculty }}">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="4"
+                      maxlength="2000" placeholder="What needs to be done?">{{ form_data.description }}</textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="submission_notes">Submission notes <span class="text-muted-2">(optional)</span></label>
+            <textarea class="form-control" id="submission_notes" name="submission_notes" rows="3"
+                      placeholder="File name, submission link, reminders to yourself...">{{ form_data.submission_notes }}</textarea>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button class="btn btn-primary px-4" type="submit"><i class="fa-solid fa-check me-2"></i>{{ submit_label }}</button>
+        <a class="btn btn-light border px-4" href="{{ cancel_url }}">Cancel</a>
+    </div>
+</form>
